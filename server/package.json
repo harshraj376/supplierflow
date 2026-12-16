@@ -1,0 +1,20 @@
+{
+  "name": "supplierflow-server",
+  "version": "1.0.0",
+  "description": "SupplierFlow backend API",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "devDependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2",
+    "nodemon": "^3.1.14",
+    "npm": "^12.2.3",
+    "nstall": "^0.2.0"
+  }
+}
