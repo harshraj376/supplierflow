@@ -174,7 +174,14 @@ async function handleDeleteOrder(orderId) {
           <p>Manage and track all your supplier purchase orders.</p>
         </div>
 
-        <button className="po-create-btn" onClick={() => setShowForm(true)}>
+       <button
+  className="po-create-btn"
+  onClick={() => {
+    setEditingOrder(null);
+    setFormData({ supplier: "", amount: "", date: "" });
+    setShowForm(true);
+  }}
+>
           <Plus size={18} />
           Create Purchase Order
         </button>
@@ -344,8 +351,8 @@ async function handleDeleteOrder(orderId) {
           <div className="po-modal">
             <div className="po-modal-heading">
               <div>
-                <h2>Create Purchase Order</h2>
-                <p>Enter the details of your new order.</p>
+                <h2>{editingOrder ? "Edit Purchase Order" : "Create Purchase Order"}</h2>
+                 <p>Enter the order details.</p>
               </div>
 
               <button
@@ -416,7 +423,7 @@ async function handleDeleteOrder(orderId) {
                 </button>
 
                 <button type="submit" className="po-create-btn">
-                  Create Order
+                    {editingOrder ? "Save Changes" : "Create Order"}
                 </button>
               </div>
             </form>

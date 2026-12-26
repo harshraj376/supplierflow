@@ -16,5 +16,8 @@
     "nodemon": "^3.1.14",
     "npm": "^12.2.3",
     "nstall": "^0.2.0"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3"
   }
 }

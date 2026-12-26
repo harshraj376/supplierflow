@@ -1,0 +1,82 @@
+.settings-page {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 30px;
+  background: var(--sf-background);
+}
+
+.settings-page h1 {
+  margin: 0;
+  font: 800 27px "Plus Jakarta Sans", sans-serif;
+}
+
+.settings-subtitle {
+  margin: 7px 0 24px;
+  color: var(--sf-muted);
+  font-size: 13px;
+}
+
+.settings-card {
+  max-width: 850px;
+  margin-bottom: 16px;
+  padding: 22px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: #fff;
+  box-shadow: var(--sf-shadow);
+}
+
+.settings-card h2 {
+  margin: 0 0 7px;
+  font-size: 15px;
+}
+
+.settings-card p {
+  margin: 0;
+  color: var(--sf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 0;
+  border-top: 1px solid #f0f1f4;
+}
+
+.settings-row strong {
+  display: block;
+  font-size: 12px;
+}
+
+.settings-row span {
+  display: block;
+  margin-top: 4px;
+  color: var(--sf-muted);
+  font-size: 11px;
+}
+
+.settings-row .settings-tag {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--sf-green-light);
+  color: var(--sf-green);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .settings-page {
+    padding: 20px 13px;
+  }
+
+  .settings-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

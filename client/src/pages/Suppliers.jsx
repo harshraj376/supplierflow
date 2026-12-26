@@ -1,13 +1,17 @@
-
 import { useEffect, useState } from "react";
 import {
   Search,
   RefreshCw,
   Plus,
-  X,
   Pencil,
   Trash2,
+  Users,
+  UserCheck,
+  UserX,
+  Mail,
+  Phone,
 } from "lucide-react";
+import { PageHeader, StatCards, Modal } from "../components/ui";
 
 function Suppliers() {
   const [suppliers, setSuppliers] = useState([]);
@@ -145,119 +149,96 @@ function Suppliers() {
     }
   }
 
+  const activeCount = suppliers.filter((s) => s.status === "Active").length;
+  const tones = ["orange", "blue", "green", "purple", "amber"];
+
   return (
-    <main className="main-content">
-      <div className="page-header">
-        <div>
-          <h1>Suppliers</h1>
-          <p>Manage your supplier relationships.</p>
-        </div>
+    <div className="ui-page">
+      <PageHeader title="Suppliers" subtitle="Manage your supplier relationships.">
+        <button className="ui-btn light" onClick={fetchSuppliers}>
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+        <button className="ui-btn" onClick={openCreateForm}>
+          <Plus size={17} />
+          Add Supplier
+        </button>
+      </PageHeader>
 
-        <div className="po-controls">
-          <button className="primary-btn" onClick={fetchSuppliers}>
-            <RefreshCw size={17} />
-            Refresh
-          </button>
+      <StatCards
+        items={[
+          { label: "Total suppliers", value: suppliers.length, note: "In your network", icon: Users },
+          { label: "Active", value: activeCount, note: "Ready for orders", icon: UserCheck, tone: "green" },
+          { label: "Inactive", value: suppliers.length - activeCount, note: "Not in use", icon: UserX, tone: "red" },
+        ]}
+      />
 
-          <button className="po-create-btn" onClick={openCreateForm}>
-            <Plus size={18} />
-            Add Supplier
-          </button>
-        </div>
-      </div>
-
-      <div className="po-toolbar">
-        <div className="po-search">
-          <Search size={18} />
+      <div className="ui-toolbar">
+        <h2>Supplier directory</h2>
+        <label className="ui-search">
+          <Search size={16} />
           <input
             type="text"
             placeholder="Search suppliers..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-        </div>
+        </label>
       </div>
 
-      <div className="po-table-container">
-        {loading ? (
-          <p className="po-empty">Loading suppliers...</p>
-        ) : error ? (
-          <p className="po-empty">{error}</p>
-        ) : filteredSuppliers.length === 0 ? (
-          <p className="po-empty">No suppliers found.</p>
-        ) : (
-          <table className="po-table">
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Contact Person</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Payment Terms</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+      {loading ? (
+        <div className="ui-card ui-empty">Loading suppliers...</div>
+      ) : error ? (
+        <div className="ui-error">{error}</div>
+      ) : filteredSuppliers.length === 0 ? (
+        <div className="ui-card ui-empty">No suppliers found.</div>
+      ) : (
+        <div className="ui-supplier-grid">
+          {filteredSuppliers.map((supplier, index) => {
+            const tone = tones[index % tones.length];
 
-            <tbody>
-              {filteredSuppliers.map((supplier) => (
-                <tr key={supplier._id}>
-                  <td>{supplier.companyName}</td>
-                  <td>{supplier.contactPerson}</td>
-                  <td>{supplier.email}</td>
-                  <td>{supplier.phone}</td>
-                  <td>{supplier.paymentTerms}</td>
-                  <td>{supplier.status}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="po-edit-btn"
-                      onClick={() => openEditForm(supplier)}
-                    >
+            return (
+              <article className={`ui-supplier ${tone}`} key={supplier._id}>
+                <div className="ui-supplier-head">
+                  <span className={`ui-avatar large ${tone}`}>
+                    {(supplier.companyName || "?").slice(0, 2).toUpperCase()}
+                  </span>
+                  <div>
+                    <h3>{supplier.companyName}</h3>
+                    <p>{supplier.contactPerson}</p>
+                  </div>
+                  <span className={`ui-badge ${(supplier.status || "").toLowerCase()}`}>
+                    {supplier.status}
+                  </span>
+                </div>
+
+                <p className="ui-line"><Mail size={14} />{supplier.email}</p>
+                <p className="ui-line"><Phone size={14} />{supplier.phone}</p>
+
+                <div className="ui-supplier-foot">
+                  <span>{supplier.paymentTerms}</span>
+                  <div className="ui-row-actions">
+                    <button type="button" className="ui-icon-btn" onClick={() => openEditForm(supplier)} title="Edit supplier">
                       <Pencil size={15} />
-                      Edit
                     </button>
-
-                    <button
-                      type="button"
-                      className="po-delete-btn"
-                      onClick={() =>
-                        handleDeleteSupplier(supplier._id)
-                      }
-                    >
+                    <button type="button" className="ui-icon-btn danger" onClick={() => handleDeleteSupplier(supplier._id)} title="Delete supplier">
                       <Trash2 size={15} />
-                      Delete
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {showForm && (
-        <div className="po-modal-backdrop">
-          <div className="po-modal">
-            <div className="po-modal-heading">
-              <div>
-                <h2>
-                  {editingSupplier ? "Edit Supplier" : "Add Supplier"}
-                </h2>
-                <p>Enter your supplier details.</p>
-              </div>
-
-              <button
-                type="button"
-                className="po-close-btn"
-                onClick={() => setShowForm(false)}
-                aria-label="Close form"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveSupplier}>
+        <Modal
+          title={editingSupplier ? "Edit Supplier" : "Add Supplier"}
+          subtitle="Enter your supplier details."
+          onClose={() => setShowForm(false)}
+        >
+          <form className="ui-form" onSubmit={handleSaveSupplier}>
               <label>
                 Company Name
                 <input
@@ -367,24 +348,16 @@ function Suppliers() {
                 </select>
               </label>
 
-              <div className="po-modal-actions">
-                <button
-                  type="button"
-                  className="po-cancel-btn"
-                  onClick={() => setShowForm(false)}
-                >
-                  Cancel
-                </button>
-
-                <button type="submit" className="po-create-btn">
+              <div className="ui-form-actions">
+                <button type="button" className="ui-btn light" onClick={() => setShowForm(false)}>Cancel</button>
+                <button type="submit" className="ui-btn">
                   {editingSupplier ? "Save Changes" : "Add Supplier"}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -9,6 +9,7 @@ import Suppliers from "./pages/Suppliers";
 import Deliveries from "./pages/Deliveries";
 import Invoices from "./pages/Invoices";
 import Settings from "./pages/Settings";
+import AIAssistant from "./pages/AIAssistant";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/suppliers" element={<Suppliers />} />
           <Route path="/deliveries" element={<Deliveries />} />
           <Route path="/invoices" element={<Invoices />} />
+          <Route path="/ai-assistant" element={<AIAssistant />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Routes>

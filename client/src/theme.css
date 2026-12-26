@@ -1,0 +1,187 @@
+/* ---------- Page containers ---------- */
+.app-layout .main-content,
+.app-layout .crud-page,
+.app-layout .po-page,
+.app-layout .suppliers-page,
+.app-layout .settings-page {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* The new header replaces the old dashboard topbar */
+.app-layout .main-content > .topbar { display: none; }
+
+/* ---------- Page titles ---------- */
+.app-layout .sf-welcome h1,
+.app-layout .po-heading h1,
+.app-layout .crud-page > .section-heading h1,
+.app-layout .crud-page > .section-heading h2,
+.app-layout .suppliers-page .page-header h1,
+.app-layout .settings-page h1,
+.app-layout .ai-topbar h1 {
+  font: 600 30px "DM Sans", sans-serif;
+  letter-spacing: -0.8px;
+  color: #1f1f1d;
+}
+
+/* ---------- Cards ---------- */
+.app-layout .sf-panel,
+.app-layout .sf-metrics-panel,
+.app-layout .sf-ai-panel,
+.app-layout .stat-card,
+.app-layout .orders-section,
+.app-layout .po-summary-card,
+.app-layout .po-table-card,
+.app-layout .suppliers-page .po-table-container,
+.app-layout .settings-card {
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: none;
+}
+
+/* ---------- Buttons, inputs ---------- */
+.app-layout .primary-button,
+.app-layout .primary-btn,
+.app-layout .po-create-btn,
+.app-layout .suppliers-page .primary-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #1f1f1d;
+  color: #fff;
+}
+
+.app-layout .suppliers-page .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-layout .primary-button:hover,
+.app-layout .primary-btn:hover,
+.app-layout .po-create-btn:hover,
+.app-layout .suppliers-page .primary-btn:hover {
+  background: var(--sf-orange);
+  color: #fff;
+}
+
+.app-layout .secondary-button,
+.app-layout .po-cancel-btn,
+.app-layout .search-box,
+.app-layout .po-search,
+.app-layout .po-controls select { border-radius: 999px; }
+
+/* ---------- Tables ---------- */
+.app-layout th { background: #f7f7f8; font-size: 11px; }
+.app-layout td { font-size: 13px; }
+
+/* ---------- First stat card is the orange highlight ---------- */
+.app-layout .stat-card:first-child,
+.app-layout .po-summary-card:first-child,
+.app-layout .sf-metric-orange {
+  background: linear-gradient(160deg, #ff8a50, #e94e1b);
+  color: #fff;
+}
+
+.app-layout .stat-card:first-child :is(h2, p, span, .stat-footer),
+.app-layout .po-summary-card:first-child :is(h2, span),
+.app-layout .sf-metric-orange :is(h3, span) { color: #fff; }
+
+.app-layout .stat-card:first-child .stat-icon,
+.app-layout .po-summary-card:first-child .po-summary-icon,
+.app-layout .sf-metric-orange .sf-metric-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* ---------- Dashboard ---------- */
+.app-layout .sf-dashboard {
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.app-layout .sf-dashboard :is(h1, h2, h3, p) { margin-top: 0; }
+.app-layout .sf-welcome p { margin: 0; font-size: 14px; }
+.app-layout .sf-welcome h1 { margin: 6px 0; }
+.app-layout .sf-date { border: 0; border-radius: 999px; font-size: 12px; }
+
+.app-layout .sf-overview-grid,
+.app-layout .sf-bottom-grid { gap: 16px; }
+.app-layout .sf-bottom-grid { margin-top: 16px; }
+
+.app-layout .sf-panel,
+.app-layout .sf-metrics-panel,
+.app-layout .sf-ai-panel { padding: 20px; }
+
+.app-layout .sf-panel-heading h2,
+.app-layout .sf-metrics-heading h2,
+.app-layout .sf-ai-panel-heading h2 { font-size: 17px; font-weight: 600; }
+
+.app-layout .sf-primary-balance h2 { margin-bottom: 8px; font-size: 32px; }
+
+.app-layout .sf-metric-card { min-height: 132px; border: 0; border-radius: 18px; }
+.app-layout .sf-metric-card:not(.sf-metric-orange) { background: #f6f6f7; }
+.app-layout .sf-metric-card h3 { margin-bottom: 8px; font-size: 26px; }
+
+.app-layout :is(.sf-panel-heading p, .sf-primary-balance > span, .sf-balance-caption,
+  .sf-mini-section-heading a, .sf-supplier-info span, .sf-supplier-active span:last-child,
+  .sf-metric-label, .sf-metric-foot, .sf-status-summary span:last-child,
+  .sf-ai-risk-text small, .sf-ai-panel-heading p, .sf-ai-panel-footer,
+  .sf-recommendation-copy small, .sf-view-all, .sf-table-status, .sf-dashboard-footer) {
+  font-size: 11px;
+}
+
+.app-layout :is(.sf-mini-section-heading strong, .sf-quick-actions a, .sf-ai-risk-text strong,
+  .sf-recommendation-copy strong, .sf-ai-assistant-link) {
+  font-size: 12px;
+}
+
+/* AI risk panel: light card */
+.app-layout .sf-ai-panel { color: #1f1f1d; }
+.app-layout .sf-ai-panel-heading h2,
+.app-layout .sf-ai-risk-text strong,
+.app-layout .sf-ai-clear strong { color: #1f1f1d; }
+.app-layout .sf-ai-panel-heading p,
+.app-layout .sf-ai-risk-text small,
+.app-layout .sf-ai-clear span { color: #7b8494; }
+.app-layout .sf-ai-risk-row { border: 0; background: #f6f6f7; color: #1f1f1d; }
+.app-layout .sf-ai-risk-row:hover { background: #fff0e8; }
+.app-layout .sf-ai-risk-count { background: #fff; color: #1f1f1d; }
+.app-layout .sf-ai-shield { border: 0; background: #fff0e8; color: var(--sf-orange); }
+.app-layout .sf-ai-risk-row.high .sf-ai-risk-icon { background: #ffe8e6; color: #c24141; }
+.app-layout .sf-ai-risk-row.medium .sf-ai-risk-icon { background: #fff2d6; color: #a86d12; }
+.app-layout .sf-ai-risk-row.low .sf-ai-risk-icon { background: #e4f6ec; color: #159568; }
+
+.app-layout .sf-activity-table td { font-size: 12px; }
+.app-layout .sf-activity-table th { font-size: 10px; }
+
+@media (min-width: 1100px) {
+  .app-layout .sf-overview-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .app-layout .sf-ai-panel { grid-column: auto; }
+  .app-layout .sf-ai-risk-list { display: flex; }
+  .app-layout .sf-bottom-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+  .app-layout .sf-recommendations-panel { order: -1; }
+}
+
+/* ---------- Settings ---------- */
+.app-layout .settings-card { max-width: none; }
+
+/* ---------- AI Assistant ---------- */
+.app-layout .ai-layout {
+  position: relative;
+  height: calc(100vh - 140px);
+  min-height: 520px;
+  border-radius: 22px;
+}

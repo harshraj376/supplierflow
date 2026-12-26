@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Truck,
@@ -9,9 +8,16 @@ import {
   Search,
   Pencil,
   Trash2,
-  X,
   RefreshCw,
 } from "lucide-react";
+import {
+  PageHeader,
+  StatCards,
+  Breakdown,
+  Tabs,
+  Company,
+  Modal,
+} from "../components/ui";
 
 const API_URL = "http://localhost:5050/api";
 
@@ -109,27 +115,17 @@ function Deliveries() {
   const overdueCount = deliveries.filter(isOverdue).length;
 
   const stats = [
-    {
-      title: "Total Deliveries",
-      value: deliveries.length,
-      icon: Truck,
-    },
-    {
-      title: "In Transit",
-      value: inTransitCount,
-      icon: PackageCheck,
-    },
-    {
-      title: "Pending Deliveries",
-      value: pendingCount,
-      icon: Clock,
-    },
-    {
-      title: "Overdue Deliveries",
-      value: overdueCount,
-      icon: AlertTriangle,
-    },
+    { label: "Total deliveries", value: deliveries.length, note: `${deliveredCount} delivered`, icon: Truck },
+    { label: "In transit", value: inTransitCount, note: "On the way", icon: PackageCheck, tone: "blue" },
+    { label: "Pending", value: pendingCount, note: "Not yet shipped", icon: Clock, tone: "amber" },
+    { label: "Overdue", value: overdueCount, note: "Past expected date", icon: AlertTriangle, tone: "red" },
   ];
+
+  // Each delivery is counted once: overdue ones show as Delayed
+  const countByDisplay = (status) =>
+    deliveries.filter(
+      (d) => (isOverdue(d) ? "Delayed" : d.status) === status
+    ).length;
 
   // Purchase orders that don't already have a delivery
   const availableOrders = purchaseOrders.filter(
@@ -298,156 +294,76 @@ function Deliveries() {
     status.toLowerCase().replace(" ", "-");
 
   return (
-    <div>
-      {/* Page heading */}
-      <div className="section-heading">
-        <div>
-          <h2>Deliveries</h2>
-          <p>Track and manage your purchase order deliveries.</p>
-        </div>
-
-        <div style={{ display: "flex", gap: "10px" }}>
-          <button
-            className="secondary-button"
-            onClick={fetchData}
-            disabled={loading}
-          >
-            <RefreshCw size={16} />
-            Refresh
-          </button>
-
-          <button
-            className="primary-button"
-            onClick={handleAddDelivery}
-            disabled={availableOrders.length === 0}
-          >
-            <Plus size={17} />
-            Add Delivery
-          </button>
-        </div>
-      </div>
+    <div className="ui-page">
+      <PageHeader title="Deliveries" subtitle="Track and manage your purchase order deliveries.">
+        <button className="ui-btn light" onClick={fetchData} disabled={loading}>
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+        <button className="ui-btn" onClick={handleAddDelivery} disabled={availableOrders.length === 0}>
+          <Plus size={17} />
+          Add Delivery
+        </button>
+      </PageHeader>
 
       {error && (
-        <div
-          style={{
-            padding: "12px 16px",
-            margin: "16px 0",
-            background: "#fff1f0",
-            color: "#c0392b",
-            borderRadius: "8px",
-          }}
-        >
+        <div className="ui-error">
           {error}
-          <button
-            onClick={() => setError("")}
-            style={{
-              float: "right",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-            }}
-          >
-            <X size={16} />
-          </button>
+          <button type="button" onClick={() => setError("")}>Dismiss</button>
         </div>
       )}
 
-      {/* Statistics */}
-      <div className="stats-grid">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
+      <StatCards items={stats} />
 
-          return (
-            <div className="stat-card" key={stat.title}>
-              <div className="stat-top">
-                <span>{stat.title}</span>
-                <div className="stat-icon">
-                  <Icon size={20} />
-                </div>
-              </div>
+      <Breakdown
+        title="Delivery progress"
+        segments={[
+          { label: "Delivered", value: countByDisplay("Delivered"), tone: "green" },
+          { label: "In transit", value: countByDisplay("In Transit"), tone: "blue" },
+          { label: "Pending", value: countByDisplay("Pending"), tone: "amber" },
+          { label: "Delayed", value: countByDisplay("Delayed"), tone: "red" },
+        ]}
+      />
 
-              <h2>{loading ? "..." : stat.value}</h2>
-
-              <div className="stat-footer">
-                <span>Live database data</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Deliveries table */}
-      <section className="orders-section">
-        <div className="section-heading">
-          <div>
-            <h2>All Deliveries</h2>
-            <p>Monitor delivery progress and expected dates.</p>
-          </div>
-        </div>
-
-        {/* Search and filters */}
-        <div
-          style={{
-            display: "flex",
-            gap: "12px",
-            margin: "18px 0",
-            flexWrap: "wrap",
-          }}
-        >
-          <div className="search-box" style={{ flex: 1, minWidth: "200px" }}>
-            <Search size={18} />
+      <section className="ui-card">
+        <div className="ui-toolbar">
+          <h2>All deliveries</h2>
+          <label className="ui-search">
+            <Search size={16} />
             <input
               placeholder="Search PO number or supplier..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-          </div>
-
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            style={{
-              padding: "10px 14px",
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-              background: "white",
-            }}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="In Transit">In Transit</option>
-            <option value="Delivered">Delivered</option>
-            <option value="Overdue">Overdue</option>
-          </select>
+          </label>
         </div>
 
-        <div className="table-container">
-          <table>
+        <Tabs
+          options={["All", "Pending", "In Transit", "Delivered", "Overdue"]}
+          value={filterStatus}
+          onChange={setFilterStatus}
+        />
+
+        <div className="ui-table-wrap">
+          <table className="ui-table">
             <thead>
               <tr>
-                <th>PURCHASE ORDER</th>
-                <th>SUPPLIER</th>
-                <th>EXPECTED DATE</th>
-                <th>ACTUAL DATE</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
+                <th>Purchase order</th>
+                <th>Supplier</th>
+                <th>Expected</th>
+                <th>Delivered on</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-
             <tbody>
               {loading ? (
-                <tr>
-                  <td colSpan="6">Loading deliveries...</td>
-                </tr>
+                <tr><td colSpan="6" className="ui-empty">Loading deliveries...</td></tr>
               ) : filteredDeliveries.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: "center", padding: "30px" }}>
+                  <td colSpan="6" className="ui-empty">
                     No deliveries found.
-                    {deliveries.length === 0 && (
-                      <p style={{ marginTop: "8px" }}>
-                        Click "Add Delivery" to create your first delivery.
-                      </p>
-                    )}
+                    {deliveries.length === 0 && " Click \"Add Delivery\" to create your first one."}
                   </td>
                 </tr>
               ) : (
@@ -456,55 +372,22 @@ function Deliveries() {
 
                   return (
                     <tr key={delivery._id}>
-                      <td className="order-id">
-                        {delivery.purchaseOrder?.poNumber || "N/A"}
-                      </td>
-
-                      <td>
-                        {delivery.purchaseOrder?.supplier?.companyName ||
-                          "Unknown Supplier"}
-                      </td>
-
+                      <td className="ui-id">{delivery.purchaseOrder?.poNumber || "N/A"}</td>
+                      <td><Company name={delivery.purchaseOrder?.supplier?.companyName} /></td>
                       <td>{formatDate(delivery.expectedDate)}</td>
-
                       <td>{formatDate(delivery.actualDate)}</td>
-
                       <td>
-                        <span
-                          className={`status ${getStatusClass(displayStatus)}`}
-                        >
+                        <span className={`ui-badge ${getStatusClass(displayStatus)}`}>
                           {displayStatus}
                         </span>
                       </td>
-
                       <td>
-                        <div style={{ display: "flex", gap: "10px" }}>
-                          <button
-                            onClick={() => handleEditDelivery(delivery)}
-                            title="Edit delivery"
-                            style={{
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              color: "#2563eb",
-                            }}
-                          >
-                            <Pencil size={17} />
+                        <div className="ui-row-actions">
+                          <button className="ui-icon-btn" onClick={() => handleEditDelivery(delivery)} title="Edit delivery">
+                            <Pencil size={15} />
                           </button>
-
-                          <button
-                            onClick={() =>
-                              handleDeleteDelivery(delivery._id)
-                            }
-                            title="Delete delivery"
-                            style={{
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              color: "#dc2626",
-                            }}
-                          >
-                            <Trash2 size={17} />
+                          <button className="ui-icon-btn danger" onClick={() => handleDeleteDelivery(delivery._id)} title="Delete delivery">
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </td>
@@ -517,206 +400,68 @@ function Deliveries() {
         </div>
       </section>
 
-      {/* Add/Edit modal */}
       {showModal && (
-        <div
-          onClick={() => setShowModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "20px",
-          }}
+        <Modal
+          title={editingDelivery ? "Edit Delivery" : "Add New Delivery"}
+          subtitle="Enter the delivery details below."
+          onClose={() => setShowModal(false)}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: "white",
-              width: "100%",
-              maxWidth: "520px",
-              borderRadius: "12px",
-              padding: "26px",
-              maxHeight: "90vh",
-              overflowY: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "22px",
-              }}
-            >
-              <div>
-                <h2 style={{ margin: 0 }}>
-                  {editingDelivery ? "Edit Delivery" : "Add New Delivery"}
-                </h2>
-                <p style={{ marginTop: "6px", color: "#777" }}>
-                  Enter the delivery details below.
-                </p>
-              </div>
+          <form className="ui-form" onSubmit={handleSaveDelivery}>
+            <label className="wide">
+              Purchase Order *
+              <select name="purchaseOrder" value={formData.purchaseOrder} onChange={handleChange} required disabled={!!editingDelivery}>
+                <option value="">Select Purchase Order</option>
+                {editingDelivery && (
+                  <option value={editingDelivery.purchaseOrder?._id}>
+                    {editingDelivery.purchaseOrder?.poNumber || "Selected order"}
+                  </option>
+                )}
+                {availableOrders.map((order) => (
+                  <option key={order._id} value={order._id}>
+                    {order.poNumber} - {order.supplier?.companyName || "Unknown Supplier"}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-              <button
-                onClick={() => setShowModal(false)}
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                }}
-              >
-                <X size={21} />
+            <label>
+              Expected Delivery Date *
+              <input type="date" name="expectedDate" value={formData.expectedDate} onChange={handleChange} required />
+            </label>
+
+            <label>
+              Delivery Status *
+              <select name="status" value={formData.status} onChange={handleChange}>
+                <option value="Pending">Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Delayed">Delayed</option>
+              </select>
+            </label>
+
+            {formData.status === "Delivered" && (
+              <label className="wide">
+                Actual Delivery Date
+                <input type="date" name="actualDate" value={formData.actualDate} onChange={handleChange} />
+              </label>
+            )}
+
+            <label className="wide">
+              Notes
+              <textarea name="notes" value={formData.notes} onChange={handleChange} placeholder="Enter delivery notes..." rows="3" />
+            </label>
+
+            <div className="ui-form-actions">
+              <button type="button" className="ui-btn light" onClick={() => setShowModal(false)}>Cancel</button>
+              <button type="submit" className="ui-btn" disabled={saving || (!editingDelivery && !formData.purchaseOrder)}>
+                {saving ? "Saving..." : editingDelivery ? "Update Delivery" : "Create Delivery"}
               </button>
             </div>
-
-            <form onSubmit={handleSaveDelivery}>
-              {/* Purchase order */}
-              <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Purchase Order *</label>
-
-                <select
-                  name="purchaseOrder"
-                  value={formData.purchaseOrder}
-                  onChange={handleChange}
-                  required
-                  disabled={!!editingDelivery}
-                  style={fieldStyle}
-                >
-                  <option value="">Select Purchase Order</option>
-
-                  {editingDelivery && (
-                    <option value={editingDelivery.purchaseOrder?._id}>
-                      {editingDelivery.purchaseOrder?.poNumber || "Selected order"}
-                    </option>
-                  )}
-
-                  {availableOrders.map((order) => (
-                    <option key={order._id} value={order._id}>
-                      {order.poNumber} -{" "}
-                      {order.supplier?.companyName || "Unknown Supplier"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Expected date */}
-              <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Expected Delivery Date *</label>
-
-                <input
-                  type="date"
-                  name="expectedDate"
-                  value={formData.expectedDate}
-                  onChange={handleChange}
-                  required
-                  style={fieldStyle}
-                />
-              </div>
-
-              {/* Status */}
-              <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Delivery Status *</label>
-
-                <select
-                  name="status"
-                  value={formData.status}
-                  onChange={handleChange}
-                  style={fieldStyle}
-                >
-                  <option value="Pending">Pending</option>
-                  <option value="In Transit">In Transit</option>
-                  <option value="Delivered">Delivered</option>
-                  <option value="Delayed">Delayed</option>
-                </select>
-              </div>
-
-              {/* Actual date */}
-              {formData.status === "Delivered" && (
-                <div style={{ marginBottom: "16px" }}>
-                  <label style={labelStyle}>Actual Delivery Date</label>
-
-                  <input
-                    type="date"
-                    name="actualDate"
-                    value={formData.actualDate}
-                    onChange={handleChange}
-                    style={fieldStyle}
-                  />
-                </div>
-              )}
-
-              {/* Notes */}
-              <div style={{ marginBottom: "22px" }}>
-                <label style={labelStyle}>Notes</label>
-
-                <textarea
-                  name="notes"
-                  value={formData.notes}
-                  onChange={handleChange}
-                  placeholder="Enter delivery notes..."
-                  rows="3"
-                  style={{
-                    ...fieldStyle,
-                    resize: "vertical",
-                  }}
-                />
-              </div>
-
-              {/* Buttons */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-              >
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowModal(false)}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={saving || (!editingDelivery && !formData.purchaseOrder)}
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingDelivery
-                    ? "Update Delivery"
-                    : "Create Delivery"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
 }
-
-const labelStyle = {
-  display: "block",
-  marginBottom: "7px",
-  fontWeight: "600",
-  fontSize: "14px",
-};
-
-const fieldStyle = {
-  width: "100%",
-  padding: "11px 12px",
-  border: "1px solid #ddd",
-  borderRadius: "7px",
-  fontSize: "14px",
-  boxSizing: "border-box",
-  background: "white",
-};
 
 export default Deliveries;

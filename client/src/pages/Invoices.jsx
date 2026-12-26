@@ -1,14 +1,23 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   RefreshCw,
   Plus,
-  X,
   Pencil,
   Trash2,
   FileText,
+  CircleCheck,
+  Clock,
+  AlertTriangle,
 } from "lucide-react";
+import {
+  PageHeader,
+  StatCards,
+  Breakdown,
+  Tabs,
+  Company,
+  Modal,
+} from "../components/ui";
 
 const API_URL = "http://localhost:5050/api";
 
@@ -301,399 +310,194 @@ function Invoices() {
     }
   };
 
-  return (
-    <div>
-      <div className="section-heading">
-        <div>
-          <h1>Invoices</h1>
-          <p>Manage supplier invoices and track payments.</p>
-        </div>
+  // Amounts for the collection bar, each invoice counted once
+  const amountByStatus = (status) =>
+    invoices
+      .filter((invoice) => getInvoiceStatus(invoice) === status)
+      .reduce((total, invoice) => total + Number(invoice.amount || 0), 0);
 
-        <button className="primary-button" onClick={openAddModal}>
-          <Plus size={18} />
+  return (
+    <div className="ui-page">
+      <PageHeader title="Invoices" subtitle="Manage supplier invoices and track payments.">
+        <button className="ui-btn light" onClick={fetchData}>
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+        <button className="ui-btn" onClick={openAddModal}>
+          <Plus size={17} />
           Add Invoice
         </button>
-      </div>
+      </PageHeader>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-top">
-            <div>
-              <p>Total Invoices</p>
-              <h2>{invoices.length}</h2>
-            </div>
-            <div className="stat-icon">
-              <FileText size={21} />
-            </div>
-          </div>
-          <div className="stat-footer">
-            Total value: {formatCurrency(totalAmount)}
-          </div>
-        </div>
+      <StatCards
+        items={[
+          { label: "Total invoices", value: invoices.length, note: `Total value ${formatCurrency(totalAmount)}`, icon: FileText },
+          { label: "Paid amount", value: formatCurrency(paidAmount), note: "Successfully paid", icon: CircleCheck, tone: "green" },
+          { label: "Unpaid amount", value: formatCurrency(unpaidAmount), note: "Awaiting payment", icon: Clock, tone: "amber" },
+          { label: "Overdue invoices", value: overdueCount, note: "Past their due date", icon: AlertTriangle, tone: "red" },
+        ]}
+      />
 
-        <div className="stat-card">
-          <div className="stat-top">
-            <div>
-              <p>Paid Amount</p>
-              <h2>{formatCurrency(paidAmount)}</h2>
-            </div>
-            <div className="stat-icon">
-              <FileText size={21} />
-            </div>
-          </div>
-          <div className="stat-footer">Successfully paid invoices</div>
-        </div>
+      <Breakdown
+        title="Payment collection"
+        format={formatCurrency}
+        segments={[
+          { label: "Paid", value: amountByStatus("Paid"), tone: "green" },
+          { label: "Unpaid", value: amountByStatus("Unpaid"), tone: "amber" },
+          { label: "Overdue", value: amountByStatus("Overdue"), tone: "red" },
+        ]}
+      />
 
-        <div className="stat-card">
-          <div className="stat-top">
-            <div>
-              <p>Unpaid Amount</p>
-              <h2>{formatCurrency(unpaidAmount)}</h2>
-            </div>
-            <div className="stat-icon">
-              <FileText size={21} />
-            </div>
-          </div>
-          <div className="stat-footer">Awaiting payment</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-top">
-            <div>
-              <p>Overdue Invoices</p>
-              <h2>{overdueCount}</h2>
-            </div>
-            <div className="stat-icon">
-              <FileText size={21} />
-            </div>
-          </div>
-          <div className="stat-footer">Past their due date</div>
-        </div>
-      </div>
-
-      <div className="orders-section">
-        <div className="section-heading">
-          <div>
-            <h2>All Invoices</h2>
-            <p>View and manage your supplier invoices.</p>
-          </div>
-
-          <button
-            className="secondary-button"
-            onClick={fetchData}
-            title="Refresh invoices"
-          >
-            <RefreshCw size={16} />
-            Refresh
-          </button>
-        </div>
-
-        <div className="table-toolbar">
-          <div className="search-box">
-            <Search size={18} />
+      <section className="ui-card">
+        <div className="ui-toolbar">
+          <h2>All invoices</h2>
+          <label className="ui-search">
+            <Search size={16} />
             <input
               type="text"
               placeholder="Search invoice, PO or supplier..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
-          </div>
-
-          <select
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Unpaid">Unpaid</option>
-            <option value="Overdue">Overdue</option>
-          </select>
+          </label>
         </div>
 
-        {loading ? (
-          <p>Loading invoices...</p>
-        ) : error ? (
-          <p className="error-message">{error}</p>
-        ) : (
-          <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Purchase Order</th>
-                  <th>Supplier</th>
-                  <th>Issue Date</th>
-                  <th>Due Date</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+        <Tabs options={["All", "Paid", "Unpaid", "Overdue"]} value={statusFilter} onChange={setStatusFilter} />
 
-              <tbody>
-                {filteredInvoices.length === 0 ? (
-                  <tr>
-                    <td colSpan="8" style={{ textAlign: "center", padding: "30px" }}>
-                      No invoices found.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredInvoices.map((invoice) => {
-                    const status = getInvoiceStatus(invoice);
+        {error && <div className="ui-error">{error}</div>}
 
-                    return (
-                      <tr key={invoice._id}>
-                        <td>
-                          <strong>{invoice.invoiceNumber}</strong>
-                        </td>
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Purchase order</th>
+                <th>Supplier</th>
+                <th>Issued</th>
+                <th>Due</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan="8" className="ui-empty">Loading invoices...</td></tr>
+              ) : filteredInvoices.length === 0 ? (
+                <tr><td colSpan="8" className="ui-empty">No invoices found.</td></tr>
+              ) : (
+                filteredInvoices.map((invoice) => {
+                  const status = getInvoiceStatus(invoice);
 
-                        <td>
-                          {invoice.purchaseOrder?.poNumber || "—"}
-                        </td>
-
-                        <td>
-                          {invoice.purchaseOrder?.supplier?.companyName || "—"}
-                        </td>
-
-                        <td>{formatDate(invoice.issueDate)}</td>
-                        <td>{formatDate(invoice.dueDate)}</td>
-
-                        <td>
-                          <strong>{formatCurrency(invoice.amount)}</strong>
-                        </td>
-
-                        <td>
-                          <select
-                            className={`status ${status.toLowerCase().replace(" ", "-")}`}
-                            value={status}
-                            onChange={(event) =>
-                              handlePaymentStatus(
-                                invoice,
-                                event.target.value === "Paid" ? "Paid" : "Unpaid"
-                              )
-                            }
-                            disabled={status === "Overdue"}
-                            title={
-                              status === "Overdue"
-                                ? "Edit the invoice to change its payment status"
-                                : "Change payment status"
-                            }
-                          >
-                            <option value="Paid">Paid</option>
-                            <option value="Unpaid">Unpaid</option>
-                            {status === "Overdue" && (
-                              <option value="Overdue">Overdue</option>
-                            )}
-                          </select>
-                        </td>
-
-                        <td>
-                          <div className="table-actions">
-                            <button
-                              className="icon-button"
-                              onClick={() => openEditModal(invoice)}
-                              title="Edit invoice"
-                            >
-                              <Pencil size={16} />
-                            </button>
-
-                            <button
-                              className="icon-button delete-button"
-                              onClick={() => handleDeleteInvoice(invoice)}
-                              title="Delete invoice"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                  return (
+                    <tr key={invoice._id}>
+                      <td className="ui-id">{invoice.invoiceNumber}</td>
+                      <td>{invoice.purchaseOrder?.poNumber || "—"}</td>
+                      <td><Company name={invoice.purchaseOrder?.supplier?.companyName} /></td>
+                      <td>{formatDate(invoice.issueDate)}</td>
+                      <td>{formatDate(invoice.dueDate)}</td>
+                      <td><strong>{formatCurrency(invoice.amount)}</strong></td>
+                      <td>
+                        <select
+                          className={`ui-badge ${status.toLowerCase()}`}
+                          value={status}
+                          onChange={(event) =>
+                            handlePaymentStatus(invoice, event.target.value === "Paid" ? "Paid" : "Unpaid")
+                          }
+                          disabled={status === "Overdue"}
+                          title={status === "Overdue" ? "Edit the invoice to change its payment status" : "Change payment status"}
+                        >
+                          <option value="Paid">Paid</option>
+                          <option value="Unpaid">Unpaid</option>
+                          {status === "Overdue" && <option value="Overdue">Overdue</option>}
+                        </select>
+                      </td>
+                      <td>
+                        <div className="ui-row-actions">
+                          <button className="ui-icon-btn" onClick={() => openEditModal(invoice)} title="Edit invoice">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="ui-icon-btn danger" onClick={() => handleDeleteInvoice(invoice)} title="Delete invoice">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {showModal && (
-        <div
-          className="modal-overlay"
-          onClick={() => setShowModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.45)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-            padding: "20px",
-          }}
+        <Modal
+          title={editingInvoice ? "Edit Invoice" : "Add Invoice"}
+          subtitle="Enter the invoice details below."
+          onClose={() => setShowModal(false)}
         >
-          <div
-            className="modal-content"
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              background: "white",
-              width: "100%",
-              maxWidth: "600px",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              borderRadius: "12px",
-              padding: "24px",
-            }}
-          >
-            <div className="section-heading">
-              <div>
-                <h2>{editingInvoice ? "Edit Invoice" : "Add Invoice"}</h2>
-                <p>Enter the invoice details below.</p>
-              </div>
+          <form className="ui-form" onSubmit={handleSaveInvoice}>
+            <label>
+              Invoice Number
+              <input type="text" name="invoiceNumber" value={formData.invoiceNumber} onChange={handleInputChange} placeholder="e.g. INV-2026-002" required />
+            </label>
 
-              <button
-                className="icon-button"
-                onClick={() => setShowModal(false)}
-                type="button"
-              >
-                <X size={20} />
+            <label>
+              Purchase Order
+              <select name="purchaseOrder" value={formData.purchaseOrder} onChange={handleInputChange} required>
+                <option value="">Select Purchase Order</option>
+                {purchaseOrders.map((order) => (
+                  <option key={order._id} value={order._id}>
+                    {order.poNumber} — {order.supplier?.companyName || "Supplier"}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Issue Date
+              <input type="date" name="issueDate" value={formData.issueDate} onChange={handleInputChange} required />
+            </label>
+
+            <label>
+              Due Date
+              <input type="date" name="dueDate" value={formData.dueDate} onChange={handleInputChange} min={formData.issueDate} required />
+            </label>
+
+            <label>
+              Invoice Amount (₹)
+              <input type="number" name="amount" value={formData.amount} onChange={handleInputChange} min="0.01" step="0.01" placeholder="Enter amount" required />
+            </label>
+
+            <label>
+              Payment Status
+              <select name="paymentStatus" value={formData.paymentStatus} onChange={handleInputChange}>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </label>
+
+            {formData.paymentStatus === "Paid" && (
+              <label>
+                Paid Date
+                <input type="date" name="paidDate" value={formData.paidDate} onChange={handleInputChange} />
+              </label>
+            )}
+
+            <label className="wide">
+              Notes
+              <textarea name="notes" value={formData.notes} onChange={handleInputChange} placeholder="Additional invoice details..." rows="3" />
+            </label>
+
+            <div className="ui-form-actions">
+              <button type="button" className="ui-btn light" onClick={() => setShowModal(false)}>Cancel</button>
+              <button type="submit" className="ui-btn" disabled={saving}>
+                {saving ? "Saving..." : editingInvoice ? "Update Invoice" : "Create Invoice"}
               </button>
             </div>
-
-            <form onSubmit={handleSaveInvoice}>
-              <div className="form-grid">
-                <div className="form-group">
-                  <label>Invoice Number</label>
-                  <input
-                    type="text"
-                    name="invoiceNumber"
-                    value={formData.invoiceNumber}
-                    onChange={handleInputChange}
-                    placeholder="e.g. INV-2026-002"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Purchase Order</label>
-                  <select
-                    name="purchaseOrder"
-                    value={formData.purchaseOrder}
-                    onChange={handleInputChange}
-                    required
-                  >
-                    <option value="">Select Purchase Order</option>
-                    {purchaseOrders.map((order) => (
-                      <option key={order._id} value={order._id}>
-                        {order.poNumber} — {order.supplier?.companyName || "Supplier"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Issue Date</label>
-                  <input
-                    type="date"
-                    name="issueDate"
-                    value={formData.issueDate}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Due Date</label>
-                  <input
-                    type="date"
-                    name="dueDate"
-                    value={formData.dueDate}
-                    onChange={handleInputChange}
-                    min={formData.issueDate}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Invoice Amount (₹)</label>
-                  <input
-                    type="number"
-                    name="amount"
-                    value={formData.amount}
-                    onChange={handleInputChange}
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Enter amount"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Payment Status</label>
-                  <select
-                    name="paymentStatus"
-                    value={formData.paymentStatus}
-                    onChange={handleInputChange}
-                  >
-                    <option value="Unpaid">Unpaid</option>
-                    <option value="Paid">Paid</option>
-                  </select>
-                </div>
-
-                {formData.paymentStatus === "Paid" && (
-                  <div className="form-group">
-                    <label>Paid Date</label>
-                    <input
-                      type="date"
-                      name="paidDate"
-                      value={formData.paidDate}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                )}
-
-                <div className="form-group full-width">
-                  <label>Notes</label>
-                  <textarea
-                    name="notes"
-                    value={formData.notes}
-                    onChange={handleInputChange}
-                    placeholder="Additional invoice details..."
-                    rows="3"
-                  />
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                  marginTop: "24px",
-                }}
-              >
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowModal(false)}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingInvoice
-                    ? "Update Invoice"
-                    : "Create Invoice"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
